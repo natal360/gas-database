@@ -4,6 +4,21 @@ import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
   try {
+    // セキュリティ設定
+    // ヘッダーから認証トークンを取得
+    const authHeader = request.headers.get("Authorization");
+
+    // 環境変数に設定したシークレットキー（例: WEBHOOK_SECRET）
+    const expectedSecret = process.env.WEBHOOK_SECRET;
+
+    // トークンが未設定、または一致しない場合は401（未認証）を返す
+    if (!authHeader || authHeader !== `Bearer ${expectedSecret}`) {
+      return NextResponse.json(
+        { error: "アクセス権限がありません" },
+        { status: 401 },
+      );
+    }
+
     // 1. POSTデータを取得
     const body = await request.json();
 
@@ -23,7 +38,7 @@ export async function POST(request: NextRequest) {
       skipDuplicates: true, // 任意：同じキー（ID等）のデータ重複時にエラーにせずスキップする場合
     });
 
-     revalidatePath("/");
+    revalidatePath("/");
 
     // 3. 外部サービスに返すレスポンス
     return NextResponse.json(
