@@ -11,3 +11,8 @@ generator client {
 datasource db {
   provider = "postgresql"
 }
+
+model SheetData {
+  id    Int     @id @default(autoincrement())
+  title String  @unique
+}
