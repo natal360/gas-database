@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { revalidatePath } from "next/cache";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function POST(request: NextRequest) {
@@ -21,6 +22,8 @@ export async function POST(request: NextRequest) {
       data: sheetRows,
       skipDuplicates: true, // 任意：同じキー（ID等）のデータ重複時にエラーにせずスキップする場合
     });
+
+     revalidatePath("/");
 
     // 3. 外部サービスに返すレスポンス
     return NextResponse.json(
